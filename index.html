@@ -332,7 +332,7 @@ header{position:sticky;top:0;z-index:100;height:60px;display:flex;align-items:ce
     <div class="sidebar-divider"></div>
     <div class="sidebar-item" onclick="showPage('load')" id="nav-load">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      Actualizar datos
+      Cargar datos
     </div>
     <div class="data-info" id="data-info" style="display:none;">
       <div class="data-info-label">Dataset activo</div>
@@ -346,55 +346,44 @@ header{position:sticky;top:0;z-index:100;height:60px;display:flex;align-items:ce
     <div class="page active" id="page-load">
       <div class="load-hero">
         <div class="load-eyebrow">peDIDOsYa Intelligence</div>
-        <h1 class="load-title">Hola, soy <em>DIDO</em>.<br>Conectando con tus datos.</h1>
-        <p class="load-sub">DIDO se conecta automáticamente a BigQuery. No necesitás exportar nada ni hacer ningún paso manual.</p>
+        <h1 class="load-title">Hola, soy <em>DIDO</em>.<br>Cargá tus datos.</h1>
+        <p class="load-sub">Exportá la tabla desde BigQuery y arrastrá el CSV acá. DIDO hace el resto — KPIs, análisis de caídas y clustering de agentes automáticamente.</p>
 
-        <div class="load-card" id="connecting-card">
-          <div class="load-card-label">Conexión a BigQuery</div>
-          <div style="display:flex;align-items:center;gap:14px;padding:8px 0 16px;">
-            <div style="width:40px;height:40px;border-radius:10px;background:var(--red-dim);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red-light)" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            </div>
-            <div>
-              <div style="font-size:13px;font-weight:600;margin-bottom:2px;">peya-delivery-and-support</div>
-              <div style="font-size:11px;color:var(--muted);">user_fabian_sanchez · herocare · actualización diaria</div>
-            </div>
-            <div style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;" id="conn-status-badge">
-              <div class="spinner"></div>
-              <span style="color:var(--muted)">Conectando...</span>
-            </div>
-          </div>
-
-          <div style="background:var(--bg3);border-radius:var(--r2);padding:14px 16px;margin-bottom:16px;" id="load-progress">
-            <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-family:'DM Mono',monospace;" id="load-log">Iniciando conexión con BigQuery...</div>
-            <div style="height:3px;background:var(--bg);border-radius:2px;overflow:hidden;">
-              <div style="height:100%;background:var(--red);border-radius:2px;transition:width .4s;width:0%" id="load-bar"></div>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:8px;">
-            <button class="btn-primary" onclick="connectBackend()" id="btn-connect" style="font-size:13px;padding:11px;">
-              Conectar con BigQuery
-            </button>
-            <button onclick="showManualFallback()" style="background:none;border:1px solid var(--border);border-radius:var(--r2);padding:11px 16px;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;">
-              Cargar CSV manual
-            </button>
+        <div class="load-card">
+          <div class="load-card-label">Paso 1 — Exportar desde BigQuery</div>
+          <p style="font-size:12px;color:var(--muted2);margin-bottom:10px;line-height:1.7;">Abrí BigQuery, pegá esta query, ejecutala y guardá el resultado como <strong style="color:var(--text)">CSV local</strong>.</p>
+          <div style="position:relative;">
+            <div class="query-box" id="bq-query">SELECT
+  CAST(fecha AS STRING) as fecha, semana, mes, intervalo,
+  dispatcher_email, chat_id, customer_id, Vertical,
+  contact_reason_l3, country, handling_time_secs, Valor_enc,
+  total_chats, FRT, TMR, AHT, acw_num, sal30,
+  Positive_reviews, Negative_reviews, Reviews,
+  Positive_Resolution, Negative_Resolution, LOB, BPO,
+  TL_MAIL, TM_MAIL, ESTADO, Antiguedad, calificacion
+FROM `peya-delivery-and-support.user_fabian_sanchez.herocare`
+WHERE semana >= (SELECT MAX(semana) - 8 FROM `peya-delivery-and-support.user_fabian_sanchez.herocare`)
+ORDER BY fecha DESC</div>
+            <button onclick="copyQuery()" style="position:absolute;top:10px;right:10px;background:var(--red-dim);border:1px solid var(--red-border);color:var(--red-light);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;" id="copy-btn">Copiar</button>
           </div>
         </div>
 
-        <!-- Manual CSV fallback (hidden by default) -->
-        <div class="load-card" id="manual-card" style="display:none;">
-          <div class="load-card-label">Carga manual de CSV</div>
+        <div class="load-card">
+          <div class="load-card-label">Paso 2 — Cargar el CSV</div>
           <div class="upload-zone" id="upload-zone" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
             <div class="upload-icon">📂</div>
             <div class="upload-title">Arrastrá el CSV acá o hacé clic</div>
-            <div class="upload-sub">Archivo exportado desde BigQuery · <strong>herocare</strong></div>
+            <div class="upload-sub">Archivo exportado desde BigQuery · formato <strong>.csv</strong></div>
             <input type="file" class="upload-input" accept=".csv" onchange="loadCSV(event)">
           </div>
           <div class="load-status" id="load-status" style="display:none;">
             <div class="spinner" id="load-spinner"></div>
             <span id="load-status-text">Procesando...</span>
           </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-left:2px solid var(--red);border-radius:var(--r2);padding:14px 18px;font-size:12px;color:var(--muted2);line-height:1.7;">
+          <strong style="color:var(--text);">¿Con qué frecuencia actualizar?</strong> — Una vez por semana es suficiente para el análisis WoW. Recomendamos hacerlo los lunes a primera hora para tener la semana anterior completa.
         </div>
       </div>
     </div>
@@ -626,7 +615,7 @@ function toast(msg, type = '') {
 // ============================================================
 // APPS SCRIPT BACKEND — conexión automática a BigQuery
 // ============================================================
-const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbzQ81ToEkYuw0EO5WUe_Sax5Apb6bSHqEigIRa2Y_oCrZAEJwjEAYc1D_3TZ2WlBOU1IQ/exec';
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycby6_E2xxuEb2feU_ktYa5vp_WLcMCUC6eE2UfI_NcijCFQw4qApjrJWGmy1I0A9xuC2Aw/exec';
 
 function showManualFallback() {
   document.getElementById('manual-card').style.display = 'block';
@@ -847,7 +836,7 @@ function calcKPIs(rows) {
   const totRes = posRes + negRes;
   const resolution = totRes > 0 ? (posRes / totRes) * 100 : null;
 
-  return { psat, aht, frt, sla, tmr, resolution, totalChats: totChats, totalReviews: totR, totalRes };
+  return { psat, aht, frt, sla, tmr, resolution, totalChats: totChats, totalReviews: totR, totalRes: totRes };
 }
 
 function fmt(v, k) {
@@ -1445,9 +1434,25 @@ function genExamples(agent) {
 // ============================================================
 // INIT
 // ============================================================
+function copyQuery() {
+  const q = document.getElementById('bq-query').textContent;
+  navigator.clipboard?.writeText(q).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copiado';
+    btn.style.background = 'var(--green-dim)';
+    btn.style.borderColor = 'rgba(0,196,140,.3)';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.style.background = 'var(--red-dim)';
+      btn.style.borderColor = 'var(--red-border)';
+      btn.style.color = 'var(--red-light)';
+    }, 2000);
+  });
+}
+
 // Auto-connect on startup
 showPage('load');
-connectBackend();
 </script>
 </body>
 </html>
